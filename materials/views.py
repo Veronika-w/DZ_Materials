@@ -11,11 +11,14 @@ from .models import Course, Lesson
 from .serializers import (CourseDetailSerializer, CourseSerializer,
                           LessonSerializer)
 from users.permissions import IsModer, IsOwner
+from .paginators import CustomPagination
 
 
 class CourseViewSet(ModelViewSet):
     queryset = Course.objects.all()
-    # permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated]
+    pagination_class = CustomPagination
+
 
     def get_queryset(self):
         if self.request.user.groups.filter(name="moders").exists():
@@ -47,6 +50,7 @@ class CourseViewSet(ModelViewSet):
 
 class LessonListApiView(ListAPIView):
     serializer_class = LessonSerializer
+    pagination_class = CustomPagination
 
     def get_queryset(self):
         if self.request.user.groups.filter(name="moders").exists():
