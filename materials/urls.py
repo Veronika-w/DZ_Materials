@@ -16,16 +16,16 @@ router.register("", CourseViewSet)
 
 urlpatterns = [
     path("subscription/", SubscriptionAPIView.as_view(), name="subscription"),
-    path("lessons/", LessonListApiView.as_view(), name="lessons_list"),
-    path("lessons/<int:pk>/", LessonRetrieveApiView.as_view(), name="lessons_retrieve"),
-    path("lessons/create/", LessonCreateApiView.as_view(), name="lessons_create"),
+    path("lessons/", LessonListApiView.as_view(), name="lessons-list"),
+    path("lessons/<int:pk>/", LessonRetrieveApiView.as_view(), name="lesson-retrieve"),
+    path("lessons/create/", LessonCreateApiView.as_view(), name="lesson-create"),
     path(
         "lessons/<int:pk>/delete/",
         LessonDestroyApiView.as_view(),
-        name="lessons_delete",
+        name="lesson-delete",
     ),
     path(
-        "lessons/<int:pk>/update/", LessonUpdateApiView.as_view(), name="lessons_update"
+        "lessons/<int:pk>/update/", LessonUpdateApiView.as_view(), name="lesson-update"
     ),
 ]
 

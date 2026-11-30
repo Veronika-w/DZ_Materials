@@ -56,7 +56,7 @@ class SubscriptionAPIView(APIView):
 
     def post(self, *args, **kwargs):
         user = self.request.user
-        course_id = self.reqest.data.get('course')
+        course_id = self.request.data.get('course')
         course_item = get_object_or_404(Course, pk=course_id)
 
         subs_item = Subscription.objects.all().filter(user=user).filter(course=course_item)

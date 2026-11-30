@@ -25,12 +25,11 @@ class SubscriptionDetailSerializer(serializers.ModelSerializer):
 
 
 class LessonSerializer(serializers.ModelSerializer):
+    video_url = serializers.CharField(validators=[UrlValidator(field='video_url')], required=False)
 
     class Meta:
         model = Lesson
         fields = "__all__"
-        validators = [UrlValidator(field='video_url'),
-                      serializers.UniqueTogetherValidator(fields=['video_url'], queryset=Lesson.objects.all())]
 
 
 class CourseSerializer(serializers.ModelSerializer):
