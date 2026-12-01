@@ -96,3 +96,11 @@ class Subscription(models.Model):
         blank=True
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('user', 'course'),
+                name='unique_user_course_subscription',
+            ),
+        ]
+

@@ -54,20 +54,26 @@ class SubscriptionAPIView(APIView):
     serializer_class = SubscriptionSerializer
     permission_classes = [IsAuthenticated]
 
-    def post(self, *args, **kwargs):
-        user = self.request.user
-        course_id = self.request.data.get('course')
-        course_item = get_object_or_404(Course, pk=course_id)
+    def post(self, request, *args, **kwargs):
+        course_id = request.data.get('course')
+        course = get_object_or_404(Course, pk=course_id)
 
-        subs_item = Subscription.objects.all().filter(user=user).filter(course=course_item)
+        subscription = Subscription.objects.filter(
+            user=request.user,
+            course=course,
+        )
 
-        if subs_item.exists():
-            subs_item.delete()
+        if subscription.exists():
+            subscription.delete()
             message = 'подписка удалена'
         else:
-            Subscription.objects.create(user=user, course=course_item)
+            Subscription.objects.create(
+                user=request.user,
+                course=course,
+            )
             message = 'подписка добавлена'
-        return Response({"message": message})
+
+        return Response({'message': message})
 
 
 class LessonListApiView(ListAPIView):
@@ -108,11 +114,8 @@ class LessonUpdateApiView(UpdateAPIView):
 
 
 class LessonDestroyApiView(DestroyAPIView):
-    queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
-    permission_classes = [IsAuthenticated, IsOwner | ~IsModer]
+    permission_classes = [IsAuthenticated, IsOwner]
 
-    def perform_create(self, serializer):
-        new_lesson = serializer.save()
-        new_lesson.owner = self.request.user
-        new_lesson.save()
+    def get_queryset(self):
+        return Lesson.objects.filter(owner=self.request.user)

@@ -33,14 +33,14 @@ class LessonSerializer(serializers.ModelSerializer):
 
 
 class CourseSerializer(serializers.ModelSerializer):
-    lessons = LessonSerializer(many=True, read_only=True, source="subscription_set")
-    subscription = SubscriptionSerializer(many=True,
+    lessons = LessonSerializer(many=True, read_only=True, source="lesson_set")
+    subscriptions = SubscriptionSerializer(many=True,
                                   read_only=True,
                                   source="subscription_set")
 
     class Meta:
         model = Course
-        fields = ("id", "title", "image", "description", "lessons", "owner", "subscription")
+        fields = ("id", "title", "image", "description", "lessons", "owner", "subscriptions",)
 
 
 class CourseDetailSerializer(serializers.ModelSerializer):
