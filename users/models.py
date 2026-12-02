@@ -61,8 +61,7 @@ class Payments(models.Model):
     ]
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     date_of_payment = models.DateTimeField(auto_now=False, verbose_name="Дата оплаты")
-    payment_amount = models.DecimalField(
-        max_digits=10, decimal_places=2, verbose_name="Сумма оплаты"
+    payment_amount = models.PositiveIntegerField(verbose_name="Сумма оплаты"
     )
     payment_method = models.CharField(
         max_length=20,
@@ -76,11 +75,22 @@ class Payments(models.Model):
     paid_lesson = models.ForeignKey(
         Lesson, on_delete=models.CASCADE, null=True, blank=True
     )
+    session_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        verbose_name="Id сессии",
+    )
+    link = models.URLField(
+        max_length=800,
+        null=True,
+        blank=True,
+        verbose_name="Ссылка на оплату",)
 
     def __str__(self):
         return f"{self.paid_course if self.paid_course else self.paid_lesson} - {self.payment_amount}"
 
     class Meta:
-        verbose_name = "Платежи"
+        verbose_name = "Платеж"
         verbose_name_plural = "Платежи"
         ordering = ["-payment_amount"]
