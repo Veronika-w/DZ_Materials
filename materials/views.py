@@ -14,6 +14,7 @@ from .serializers import (CourseDetailSerializer, CourseSerializer,
                           LessonSerializer, SubscriptionSerializer)
 from users.permissions import IsModer, IsOwner
 from .paginators import CustomPagination
+from .tasks import send_information_update_course
 
 
 class CourseViewSet(ModelViewSet):
@@ -49,12 +50,24 @@ class CourseViewSet(ModelViewSet):
 
         return [permission() for permission in classes]
 
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        course = serializer.instance
+        subscribers = Subscription.objects.filter(course=course)
+        for subscription in subscribers:
+            send_information_update_course.delay(
+                subscription.user.email,
+                "Курс обновлен",
+                f"Материалы курса '{course.title}' обновлены, проверь свои подписки!"
+            )
+
 
 class SubscriptionAPIView(APIView):
     serializer_class = SubscriptionSerializer
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
+        user = request.user
         course_id = request.data.get('course')
         course = get_object_or_404(Course, pk=course_id)
 
@@ -73,7 +86,10 @@ class SubscriptionAPIView(APIView):
             )
             message = 'подписка добавлена'
 
-        return Response({'message': message})
+        send_information_update_course.delay(
+            user.email, "Курс обновлен", "Материалы курса обновлены, проверь свои подписки!"
+        )
+        return Response({"message": message})
 
 
 class LessonListApiView(ListAPIView):
