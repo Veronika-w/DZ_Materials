@@ -1,7 +1,7 @@
 services:
   web:
     build: .
-    command: sh -c "python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     volumes:
       - .:/app
       - static_volume:/app/static
@@ -13,9 +13,9 @@ services:
       - ./.env
 
   db:
-    image: postgres:latest
+    image: postgres:16
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data/
     env_file:
       - ./.env
     healthcheck:
