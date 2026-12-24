@@ -1,5 +1,5 @@
 import os
-from django.contrib.auth.base_user import AbstractBaseUser
+
 from django.core.management.base import BaseCommand
 
 from users.models import Payments, User

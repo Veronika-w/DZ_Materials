@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import User, Payments
+from .models import Payments, User
 
 
 class PaymentsSerializer(serializers.ModelSerializer):
@@ -12,19 +12,11 @@ class PaymentsSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
-    payments = PaymentsSerializer(many=True,
-                                  read_only=True,
-                                  source="payments_set")
+    payments = PaymentsSerializer(many=True, read_only=True, source="payments_set")
 
     class Meta:
         model = User
-        fields = ("id",
-            "email",
-            "password",
-            "phone",
-            "city",
-            "avatar",
-            "payments")
+        fields = ("id", "email", "password", "phone", "city", "avatar", "payments")
 
         read_only_fields = ("id", "payments")
 

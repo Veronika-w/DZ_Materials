@@ -1,10 +1,12 @@
+from datetime import timedelta
+
+from celery import shared_task
+from django.core.mail import send_mail
 from django.utils import timezone
 
 from config.settings import EMAIL_HOST_USER
-from django.core.mail import send_mail
-from celery import shared_task
-from datetime import timedelta
 from users.models import User
+
 from .models import Subscription
 
 
@@ -22,6 +24,7 @@ def send_information_update_course(course_id, title):
             from_email=EMAIL_HOST_USER,
             recipient_list=recipient_list,
         )
+
 
 @shared_task
 def blocking_user():

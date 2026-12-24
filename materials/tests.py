@@ -1,24 +1,28 @@
 from django.urls import reverse
-from rest_framework.test import APITestCase
 from rest_framework import status
+from rest_framework.test import APITestCase
+
+from users.models import User
 
 from .models import Course, Lesson, Subscription
-from users.models import User
 
 
 class CourseTestCase(APITestCase):
 
     def setUp(self):
         self.user = User.objects.create(email="test@sky.pro")
-        self.course = Course.objects.create(title="Введение в программирование",
-                                            description="Введение в профессию",
-                                            owner=self.user)
-        self.lesson = Lesson.objects.create(title="Погружение в Python-разработку",
-                                            description="Урок о профессии Python-разработчик.",
-                                            course=self.course,
-                                            owner=self.user)
+        self.course = Course.objects.create(
+            title="Введение в программирование",
+            description="Введение в профессию",
+            owner=self.user,
+        )
+        self.lesson = Lesson.objects.create(
+            title="Погружение в Python-разработку",
+            description="Урок о профессии Python-разработчик.",
+            course=self.course,
+            owner=self.user,
+        )
         self.client.force_authenticate(user=self.user)
-
 
     def test_course_retrieve(self):
         url = reverse("materials:course-detail", args=(self.course.pk,))
@@ -29,9 +33,7 @@ class CourseTestCase(APITestCase):
 
     def test_course_create(self):
         url = reverse("materials:course-list")
-        data = {
-            "title": "Введение в программирование"
-        }
+        data = {"title": "Введение в программирование"}
         response = self.client.post(url, data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -39,9 +41,7 @@ class CourseTestCase(APITestCase):
 
     def test_course_update(self):
         url = reverse("materials:course-detail", args=(self.course.pk,))
-        data = {
-            "title": "Введение в программирование"
-        }
+        data = {"title": "Введение в программирование"}
         response = self.client.patch(url, data)
         data = response.json()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -62,30 +62,39 @@ class CourseTestCase(APITestCase):
             "next": None,
             "previous": None,
             "results": [
-        {
-            "id": self.course.pk,
-            "title": self.course.title,
-            "image": None,
-            "description": self.course.description,
-            "lessons": [],
-            "owner": self.user.pk,
-            "subscriptions": []
-        }]}
+                {
+                    "id": self.course.pk,
+                    "title": self.course.title,
+                    "image": None,
+                    "description": self.course.description,
+                    "lessons": [],
+                    "owner": self.user.pk,
+                    "subscriptions": [],
+                }
+            ],
+        }
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         # self.assertEqual(data, result)
+
 
 class LessonTestCase(APITestCase):
 
     def setUp(self):
         self.user = User.objects.create(email="test@sky.pro")
-        self.course = Course.objects.create(title="Введение в программирование",
-                                                description="Введение в профессию",
-                                                owner=self.user)
-        self.lesson = Lesson.objects.create(title="Погружение в Python-разработку",
-                                                description="В этом уроке мы расскажем вам о профессии Python-разработчика: почему она существует, чего ждут от специалистов работодатели, какое место Python-разработчик занимает в команде IT-специалистов.",
-                                                course=self.course,
-                                                owner=self.user)
+        self.course = Course.objects.create(
+            title="Введение в программирование",
+            description="Введение в профессию",
+            owner=self.user,
+        )
+        self.lesson = Lesson.objects.create(
+            title="Погружение в Python-разработку",
+            description="В этом уроке мы расскажем вам о профессии Python-разработчика: "
+                        "почему она существует, чего ждут от специалистов работодатели, "
+                        "какое место Python-разработчик занимает в команде IT-специалистов.",
+            course=self.course,
+            owner=self.user,
+        )
         self.client.force_authenticate(user=self.user)
 
     def test_lesson_retrieve(self):
@@ -97,9 +106,7 @@ class LessonTestCase(APITestCase):
 
     def test_lesson_create(self):
         url = reverse("materials:lesson-create")
-        data = {
-            "title": "Основы синтаксиса"
-        }
+        data = {"title": "Основы синтаксиса"}
         response = self.client.post(url, data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -107,9 +114,7 @@ class LessonTestCase(APITestCase):
 
     def test_lesson_update(self):
         url = reverse("materials:lesson-update", args=(self.lesson.pk,))
-        data = {
-            "title": "Введение в программирование. Продолжение"
-        }
+        data = {"title": "Введение в программирование. Продолжение"}
         response = self.client.patch(url, data)
         data = response.json()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -130,15 +135,17 @@ class LessonTestCase(APITestCase):
             "next": None,
             "previous": None,
             "results": [
-        {
-            "id": self.lesson.pk,
-            "video_url": None,
-            "title": self.lesson.title,
-            "description": self.lesson.description,
-            "image": None,
-            "course": self.course.pk,
-            "owner": self.user.pk
-        }]}
+                {
+                    "id": self.lesson.pk,
+                    "video_url": None,
+                    "title": self.lesson.title,
+                    "description": self.lesson.description,
+                    "image": None,
+                    "course": self.course.pk,
+                    "owner": self.user.pk,
+                }
+            ],
+        }
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(data, result)
@@ -148,33 +155,36 @@ class SubscriptionTestCase(APITestCase):
 
     def setUp(self):
         self.user = User.objects.create(email="test@sky.pro")
-        self.course = Course.objects.create(title="Введение в программирование",
-                                                description="Введение в профессию",
-                                                owner=self.user)
-        self.lesson = Lesson.objects.create(title="Погружение в Python-разработку",
-                                                description="В этом уроке мы расскажем вам о профессии Python-разработчика: почему она существует, чего ждут от специалистов работодатели, какое место Python-разработчик занимает в команде IT-специалистов.",
-                                                course=self.course,
-                                                owner=self.user)
+        self.course = Course.objects.create(
+            title="Введение в программирование",
+            description="Введение в профессию",
+            owner=self.user,
+        )
+        self.lesson = Lesson.objects.create(
+            title="Погружение в Python-разработку",
+            description="В этом уроке мы расскажем вам о профессии Python-разработчика: "
+                        "почему она существует, чего ждут от специалистов работодатели, "
+                        "какое место Python-разработчик занимает в команде IT-специалистов.",
+            course=self.course,
+            owner=self.user,
+        )
         self.client.force_authenticate(user=self.user)
 
     def test_subscription(self):
         url = reverse("materials:subscription")
-        data = {
-        "user": self.user.pk,
-        "course": self.course.pk
-    }
+        data = {"user": self.user.pk, "course": self.course.pk}
         response = self.client.post(url, data)
-        self.assertEqual(
-            response.status_code, status.HTTP_200_OK
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["message"], "подписка добавлена")
+        self.assertTrue(
+            Subscription.objects.filter(user=self.user, course=self.course).exists()
         )
-        self.assertEqual(response.data['message'], 'подписка добавлена')
-        self.assertTrue(Subscription.objects.filter(user=self.user, course=self.course).exists())
 
     def test_subscription_toggle_off(self):
         Subscription.objects.create(user=self.user, course=self.course)
         response = self.client.post(
-            reverse('materials:subscription'),
-            {'course': self.course.pk},
+            reverse("materials:subscription"),
+            {"course": self.course.pk},
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(
@@ -183,19 +193,19 @@ class SubscriptionTestCase(APITestCase):
                 course=self.course,
             ).exists()
         )
-        self.assertEqual(response.data['message'], 'подписка удалена')
+        self.assertEqual(response.data["message"], "подписка удалена")
 
     def test_subscription_unknown_course(self):
         response = self.client.post(
-            reverse('materials:subscription'),
-            {'course': 999999},
+            reverse("materials:subscription"),
+            {"course": 999999},
         )
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_anonymous_cannot_subscribe(self):
         self.client.force_authenticate(user=None)
         response = self.client.post(
-            reverse('materials:subscription'),
-            {'course': self.course.pk},
+            reverse("materials:subscription"),
+            {"course": self.course.pk},
         )
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

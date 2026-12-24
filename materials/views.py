@@ -1,4 +1,3 @@
-from rest_framework.decorators import permission_classes
 from rest_framework.generics import (CreateAPIView, DestroyAPIView,
                                      ListAPIView, RetrieveAPIView,
                                      UpdateAPIView, get_object_or_404)
@@ -7,13 +6,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
-from materials.permissions import IsOwnerOrStaff
+from users.permissions import IsModer, IsOwner
 
 from .models import Course, Lesson, Subscription
+from .paginators import CustomPagination
 from .serializers import (CourseDetailSerializer, CourseSerializer,
                           LessonSerializer, SubscriptionSerializer)
-from users.permissions import IsModer, IsOwner
-from .paginators import CustomPagination
 from .tasks import send_information_update_course
 
 
@@ -21,7 +19,6 @@ class CourseViewSet(ModelViewSet):
     queryset = Course.objects.all()
     permission_classes = [IsAuthenticated]
     pagination_class = CustomPagination
-
 
     def get_queryset(self):
         if self.request.user.groups.filter(name="moders").exists():
@@ -58,7 +55,7 @@ class CourseViewSet(ModelViewSet):
             send_information_update_course.delay(
                 subscription.user.email,
                 "Курс обновлен",
-                f"Материалы курса '{course.title}' обновлены, проверь свои подписки!"
+                f"Материалы курса '{course.title}' обновлены, проверь свои подписки!",
             )
 
 
@@ -68,7 +65,7 @@ class SubscriptionAPIView(APIView):
 
     def post(self, request, *args, **kwargs):
         user = request.user
-        course_id = request.data.get('course')
+        course_id = request.data.get("course")
         course = get_object_or_404(Course, pk=course_id)
 
         subscription = Subscription.objects.filter(
@@ -78,16 +75,18 @@ class SubscriptionAPIView(APIView):
 
         if subscription.exists():
             subscription.delete()
-            message = 'подписка удалена'
+            message = "подписка удалена"
         else:
             Subscription.objects.create(
                 user=request.user,
                 course=course,
             )
-            message = 'подписка добавлена'
+            message = "подписка добавлена"
 
         send_information_update_course.delay(
-            user.email, "Курс обновлен", "Материалы курса обновлены, проверь свои подписки!"
+            user.email,
+            "Курс обновлен",
+            "Материалы курса обновлены, проверь свои подписки!",
         )
         return Response({"message": message})
 

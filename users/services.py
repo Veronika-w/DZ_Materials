@@ -1,6 +1,7 @@
 import stripe
-from config.settings import STRIPE_API_KEY
 from forex_python.converter import CurrencyRates
+
+from config.settings import STRIPE_API_KEY
 
 stripe.api_key = STRIPE_API_KEY
 
@@ -8,8 +9,7 @@ stripe.api_key = STRIPE_API_KEY
 def create_stripe_product(product_name, product_description):
     """Создает продукт в страйпе"""
     stripe_product = stripe.Product.create(
-        name=product_name,
-        description=product_description
+        name=product_name, description=product_description
     )
     return stripe_product
 
@@ -17,7 +17,7 @@ def create_stripe_product(product_name, product_description):
 def convert_rub_to_usd(payment_amount):
     """Конвертирует рубли в доллары"""
     c = CurrencyRates()
-    rate = c.get_rate('RUB', 'USD')
+    rate = c.get_rate("RUB", "USD")
     return int(payment_amount * rate)
 
 

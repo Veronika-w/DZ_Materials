@@ -61,8 +61,7 @@ class Payments(models.Model):
     ]
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     date_of_payment = models.DateTimeField(auto_now=False, verbose_name="Дата оплаты")
-    payment_amount = models.PositiveIntegerField(verbose_name="Сумма оплаты"
-    )
+    payment_amount = models.PositiveIntegerField(verbose_name="Сумма оплаты")
     payment_method = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -85,7 +84,8 @@ class Payments(models.Model):
         max_length=800,
         null=True,
         blank=True,
-        verbose_name="Ссылка на оплату",)
+        verbose_name="Ссылка на оплату",
+    )
 
     def __str__(self):
         return f"{self.paid_course if self.paid_course else self.paid_lesson} - {self.payment_amount}"
