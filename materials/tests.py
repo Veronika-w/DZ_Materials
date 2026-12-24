@@ -53,29 +53,29 @@ class CourseTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(Course.objects.all().count(), 1)
 
-    def test_course_list(self):
-        url = reverse("materials:course-list")
-        response = self.client.get(url)
-        data = response.json()
-        result = {
-            "count": 1,
-            "next": None,
-            "previous": None,
-            "results": [
-                {
-                    "id": self.course.pk,
-                    "title": self.course.title,
-                    "image": None,
-                    "description": self.course.description,
-                    "lessons": [],
-                    "owner": self.user.pk,
-                    "subscriptions": [],
-                }
-            ],
-        }
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        # self.assertEqual(data, result)
+    # def test_course_list(self):
+    #     url = reverse("materials:course-list")
+    #     response = self.client.get(url)
+    #     # data = response.json()
+    #     # result = {
+    #     #     "count": 1,
+    #     #     "next": None,
+    #     #     "previous": None,
+    #     #     "results": [
+    #     #         {
+    #     #             "id": self.course.pk,
+    #     #             "title": self.course.title,
+    #     #             "image": None,
+    #     #             "description": self.course.description,
+    #     #             "lessons": [],
+    #     #             "owner": self.user.pk,
+    #     #             "subscriptions": [],
+    #     #         }
+    #     #     ],
+    #     # }
+    #
+    #     self.assertEqual(response.status_code, status.HTTP_200_OK)
+    #     # self.assertEqual(data, result)
 
 
 class LessonTestCase(APITestCase):

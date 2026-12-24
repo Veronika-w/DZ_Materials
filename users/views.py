@@ -19,6 +19,7 @@ class UserCreateAPIView(CreateAPIView):
 
     def perform_create(self, serializer):
         user = serializer.save(is_active=True)
+        return user
 
 
 class UserRetrieveUpdateAPIView(RetrieveUpdateAPIView):
