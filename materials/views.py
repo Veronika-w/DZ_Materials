@@ -87,7 +87,7 @@ class SubscriptionAPIView(APIView):
             course.id,
             "Материалы курса обновлены, проверь свои подписки!"
         )
-        return Response({"message": message}
+        return Response({"message": message})
 
 
 class LessonListApiView(ListAPIView):
