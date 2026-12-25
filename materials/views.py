@@ -49,7 +49,7 @@ class CourseViewSet(ModelViewSet):
 
     def perform_update(self, serializer):
         updated_course = serializer.save()
-        mail_update_course_info.delay(updated_course)
+        send_information_update_course.delay(updated_course)
         updated_course.save()
 
 
