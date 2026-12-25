@@ -11,18 +11,17 @@ from .models import Subscription
 
 
 @shared_task
-def send_information_update_course(course_id, title):
-    recipient_list = list(
-        Subscription.objects.filter(course=course_id).values_list(
-            "user__email", flat=True
-        )
-    )
-    if recipient_list:
+def send_information_update_course(course_id):
+    subscription_course = Subscription.objects.filter(course=course_id)
+    print(f"Найдено {len(subscription_course)} подписок на курс {course_id}")
+    for subscription in subscription_course:
+        print(f"Отправка электронного письма на {subscription.user.email}")
         send_mail(
-            subject="Новый материал по вашей подписке курса",
-            message=f"новый урок: {title}",
+            subject="Обновление материалов курса",
+            message=f"Курс {subscription.course.title} был обновлен.",
             from_email=EMAIL_HOST_USER,
-            recipient_list=recipient_list,
+            recipient_list=[subscription.user.email],
+            fail_silently=False,
         )
 
 
