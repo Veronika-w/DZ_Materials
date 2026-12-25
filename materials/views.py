@@ -84,11 +84,10 @@ class SubscriptionAPIView(APIView):
             message = "подписка добавлена"
 
         send_information_update_course.delay(
-            user.email,
-            "Курс обновлен",
-            "Материалы курса обновлены, проверь свои подписки!",
+            course.id,
+            "Материалы курса обновлены, проверь свои подписки!"
         )
-        return Response({"message": message})
+        return Response({"message": message}
 
 
 class LessonListApiView(ListAPIView):
