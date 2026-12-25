@@ -152,7 +152,6 @@ class LessonTestCase(APITestCase):
         self.assertEqual(data, result)
 
 
-@patch('materials.views.send_information_update_course')
 class SubscriptionTestCase(APITestCase):
 
     def setUp(self):
@@ -172,7 +171,8 @@ class SubscriptionTestCase(APITestCase):
         )
         self.client.force_authenticate(user=self.user)
 
-    def test_subscription(self):
+    @patch('materials.views.send_information_update_course')
+    def test_subscription(self, mock_send_task):
         url = reverse("materials:subscription")
         data = {"user": self.user.pk, "course": self.course.pk}
         response = self.client.post(url, data)
@@ -182,7 +182,8 @@ class SubscriptionTestCase(APITestCase):
             Subscription.objects.filter(user=self.user, course=self.course).exists()
         )
 
-    def test_subscription_toggle_off(self):
+    @patch('materials.views.send_information_update_course')
+    def test_subscription_toggle_off(self, mock_send_task):
         Subscription.objects.create(user=self.user, course=self.course)
         response = self.client.post(
             reverse("materials:subscription"),
