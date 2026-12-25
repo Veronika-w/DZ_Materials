@@ -48,9 +48,14 @@ class CourseViewSet(ModelViewSet):
         return [permission() for permission in classes]
 
     def perform_update(self, serializer):
-        updated_course = serializer.save()
-        send_information_update_course.delay(updated_course)
-        updated_course.save()
+        super().perform_update(serializer)
+        course = serializer.instance
+        subscribers = Subscription.objects.filter(course=course)
+        for subscription in subscribers:
+            send_information_update_course.delay(
+                subscription.user.email,
+                f"Материалы курса '{course.title}' обновлены, проверь свои подписки!",
+            )
 
 
 class SubscriptionAPIView(APIView):
@@ -59,15 +64,28 @@ class SubscriptionAPIView(APIView):
 
     def post(self, request, *args, **kwargs):
         user = request.user
-        course_id = request.data.get("course_id")
-        course_item = get_object_or_404(Course, id=course_id)
-        subs_item = Subscription.objects.filter(user=user, course=course_item)
-        if subs_item.exists():
-            subs_item.delete()
-            message = "Вы отписались"
+        course_id = request.data.get("course")
+        course = get_object_or_404(Course, pk=course_id)
+
+        subscription = Subscription.objects.filter(
+            user=user,
+            course=course,
+        )
+
+        if subscription.exists():
+            subscription.delete()
+            message = "подписка удалена"
         else:
-            Subscription.objects.create(user=user, course=course_item)
-            message = "Вы подписались"
+            Subscription.objects.create(
+                user=user,
+                course=course,
+            )
+            message = "подписка добавлена"
+
+        send_information_update_course.delay(
+            course.id,
+            "Материалы курса обновлены, проверь свои подписки!"
+        )
         return Response({"message": message})
 
 
