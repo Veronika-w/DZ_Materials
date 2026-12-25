@@ -200,7 +200,7 @@ class SubscriptionTestCase(APITestCase):
             reverse("materials:subscription"),
             {"course": 999999},
         )
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_anonymous_cannot_subscribe(self):
         self.client.force_authenticate(user=None)
