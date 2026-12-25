@@ -1,6 +1,7 @@
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+from unittest.mock import patch
 
 from users.models import User
 
@@ -151,6 +152,7 @@ class LessonTestCase(APITestCase):
         self.assertEqual(data, result)
 
 
+@patch('materials.views.send_information_update_course')
 class SubscriptionTestCase(APITestCase):
 
     def setUp(self):
