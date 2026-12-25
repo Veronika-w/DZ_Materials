@@ -80,6 +80,7 @@ jobs:
       - name: Deploy to Server
         run: |
           ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SERVER_IP }} << 'EOF'
+          export PATH=$PATH:/usr/bin:/usr/local/bin:/snap/bin
           docker pull ${{ secrets.DOCKER_HUB_USERNAME }}/online_work:${{ github.sha }}
           docker stop online_work || true
           docker rm online_work || true
