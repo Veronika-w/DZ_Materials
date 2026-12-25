@@ -68,7 +68,7 @@ class SubscriptionAPIView(APIView):
         course = get_object_or_404(Course, pk=course_id)
 
         subscription = Subscription.objects.filter(
-            user=request.user,
+            user=user,
             course=course,
         )
 
@@ -77,14 +77,14 @@ class SubscriptionAPIView(APIView):
             message = "подписка удалена"
         else:
             Subscription.objects.create(
-                user=request.user,
+                user=user,
                 course=course,
             )
             message = "подписка добавлена"
 
         send_information_update_course.delay(
-            user.email,
-            "Материалы курса обновлены, проверь свои подписки!",
+            course.id,
+            "Материалы курса обновлены, проверь свои подписки!"
         )
         return Response({"message": message})
 
