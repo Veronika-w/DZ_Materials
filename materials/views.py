@@ -54,7 +54,6 @@ class CourseViewSet(ModelViewSet):
         for subscription in subscribers:
             send_information_update_course.delay(
                 subscription.user.email,
-                "Курс обновлен",
                 f"Материалы курса '{course.title}' обновлены, проверь свои подписки!",
             )
 
@@ -84,8 +83,8 @@ class SubscriptionAPIView(APIView):
             message = "подписка добавлена"
 
         send_information_update_course.delay(
-            course.id,
-            "Материалы курса обновлены, проверь свои подписки!"
+            user.email,
+            "Материалы курса обновлены, проверь свои подписки!",
         )
         return Response({"message": message})
 
