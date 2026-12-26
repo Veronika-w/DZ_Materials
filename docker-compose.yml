@@ -1,5 +1,6 @@
 services:
   web:
+    restart: unless-stopped
     build: .
     command: sh -c "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
     volumes:
@@ -8,12 +9,15 @@ services:
     expose:
       - "8000"
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     env_file:
       - ./.env
 
   nginx:
+    restart: unless-stopped
     build:
       context: ./nginx
     ports:
@@ -25,6 +29,7 @@ services:
       - web
 
   db:
+    restart: unless-stopped
     image: postgres:16
     volumes:
       - postgres_data:/var/lib/postgresql/data/
@@ -37,7 +42,13 @@ services:
       retries: 5
 
   redis:
+    restart: unless-stopped
     image: redis:7
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     volumes:
       - redis_data:/data
     env_file:
